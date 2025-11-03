@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Diego Barranco-Elena" />
+
+<meta name="date" content="2025-06-01" />
+
+<title>Visualizing Ordinations with barrel</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Visualizing Ordinations with barrel</h1>
+<h4 class="author">Diego Barranco-Elena</h4>
+<h4 class="date">2025-06-01</h4>
+
+
+
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p>Multivariate ordination methods are widely used in ecology to analyze
+community structure and environmental gradients. While plotting tools
+exist in packages such as <code>vegan</code> and <code>ggvegan</code>,
+they often lack flexibility or require verbose and complex ggplot
+construction. The <code>barrel</code> package provides a streamlined,
+modular, and tidyverse-compatible framework for generating informative
+ordination graphics with minimal code.</p>
+</div>
+<div id="installation" class="section level2">
+<h2>Installation</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># install.packages(&quot;devtools&quot;)</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;XXXX/barrel&quot;</span>)</span></code></pre></div>
+</div>
+<div id="load-packages-and-example-data" class="section level2">
+<h2>Load packages and example data</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(vegan)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">library</span>(ggrepel)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">library</span>(barrel)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="fu">data</span>(dune)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="fu">data</span>(dune.env)</span></code></pre></div>
+</div>
+<div id="supported-ordination-methods-examples" class="section level2">
+<h2>Supported ordination methods examples</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># NMDS</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>nmds <span class="ot">&lt;-</span> <span class="fu">metaMDS</span>(dune, <span class="at">k =</span> <span class="dv">2</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co"># RDA</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>rda_res <span class="ot">&lt;-</span> <span class="fu">rda</span>(dune <span class="sc">~</span> A1 <span class="sc">+</span> Moisture <span class="sc">+</span> Management, <span class="at">data =</span> dune.env)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co"># dbRDA / capscale</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>dbrda_res <span class="ot">&lt;-</span> <span class="fu">capscale</span>(dune <span class="sc">~</span> A1 <span class="sc">+</span> Moisture, <span class="at">data =</span> dune.env, <span class="at">distance =</span> <span class="st">&quot;bray&quot;</span>)</span></code></pre></div>
+</div>
+<div id="quickstart-with-autoplot" class="section level2">
+<h2>Quickstart with autoplot()</h2>
+<hr />
+</div>
+<div id="autoplot-arguments" class="section level2">
+<h2><strong>autoplot() arguments</strong></h2>
+<table>
+<colgroup>
+<col width="17%" />
+<col width="68%" />
+<col width="14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>group</code></td>
+<td>Grouping variable used to compute ellipses and centroids</td>
+<td><em>(required)</em></td>
+</tr>
+<tr class="even">
+<td><code>data</code></td>
+<td>Community matrix used to extract environmental vectors</td>
+<td><code>NULL</code></td>
+</tr>
+<tr class="odd">
+<td><code>kind</code></td>
+<td>Type of ellipse: <code>&quot;se&quot;</code>, <code>&quot;sd&quot;</code>, or
+<code>&quot;ci&quot;</code></td>
+<td><code>&quot;se&quot;</code></td>
+</tr>
+<tr class="even">
+<td><code>conf</code></td>
+<td>Confidence level for ellipses</td>
+<td><code>0.95</code></td>
+</tr>
+<tr class="odd">
+<td><code>method</code></td>
+<td>Covariance method: <code>&quot;classic&quot;</code> or
+<code>&quot;robust&quot;</code></td>
+<td><code>&quot;classic&quot;</code></td>
+</tr>
+<tr class="even">
+<td><code>geom_type</code></td>
+<td>Ellipse representation: <code>&quot;polygon&quot;</code> or
+<code>&quot;path&quot;</code></td>
+<td><code>&quot;polygon&quot;</code></td>
+</tr>
+<tr class="odd">
+<td><code>show_arrows</code></td>
+<td>Whether to plot environmental arrows</td>
+<td><code>TRUE</code></td>
+</tr>
+<tr class="even">
+<td><code>show_labels</code></td>
+<td>Whether to label arrows</td>
+<td><code>TRUE</code></td>
+</tr>
+<tr class="odd">
+<td><code>show_centroids</code></td>
+<td>Whether to draw group centroids</td>
+<td><code>FALSE</code></td>
+</tr>
+<tr class="even">
+<td><code>show_ellipses</code></td>
+<td>Whether to draw ellipses</td>
+<td><code>TRUE</code></td>
+</tr>
+<tr class="odd">
+<td><code>p_thresh</code></td>
+<td>P-value threshold for displaying arrows</td>
+<td><code>0.05</code></td>
+</tr>
+<tr class="even">
+<td><code>alpha</code></td>
+<td>Transparency of ellipses</td>
+<td><code>0.5</code></td>
+</tr>
+</tbody>
+</table>
+<p>The <code>autoplot()</code> function provides a fast way to visualize
+ordination results using minimal syntax. It detects the ordination
+method and automatically adds ellipses, centroids, and environmental
+vectors if desired. Below we apply it to NMDS, RDA, and dbRDA models
+using the <code>dune</code> dataset.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>ord.ndms <span class="ot">&lt;-</span> <span class="fu">barrel_prepare</span>(nmds, dune.env)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">autoplot</span>(ord.ndms, <span class="at">group =</span> <span class="st">&quot;Management&quot;</span>, <span class="at">data =</span> dune)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>ord.rda <span class="ot">&lt;-</span> <span class="fu">barrel_prepare</span>(rda_res, dune.env)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="fu">autoplot</span>(ord.rda, <span class="at">group =</span> <span class="st">&quot;Management&quot;</span>, <span class="at">data =</span> dune)</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>ord.dbrda <span class="ot">&lt;-</span> <span class="fu">barrel_prepare</span>(dbrda_res, dune.env)</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="fu">autoplot</span>(ord.dbrda, <span class="at">group =</span> <span class="st">&quot;Management&quot;</span>, <span class="at">data =</span> dune)</span></code></pre></div>
+</div>
+<div id="understanding-kind-standard-error-vs.-standard-deviation" class="section level2">
+<h2>Understanding <code>kind</code>: standard error vs. standard
+deviation</h2>
+<p>The <code>kind</code> argument in <code>autoplot()</code> and
+<code>stat_barrel()</code> determines the type of ellipse that is drawn
+around each group. It affects how dispersion or precision is
+visualized:</p>
+<table>
+<colgroup>
+<col width="31%" />
+<col width="68%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>kind</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&quot;se&quot;</code></td>
+<td><strong>Standard error</strong> of group centroids. Shrinks with
+larger sample size. Useful to show <strong>precision</strong>.
+<em>(default)</em></td>
+</tr>
+<tr class="even">
+<td><code>&quot;sd&quot;</code></td>
+<td><strong>Standard deviation</strong> of observations. Reflects
+<strong>spread</strong> of the group, independent of sample size.</td>
+</tr>
+<tr class="odd">
+<td><code>&quot;ci&quot;</code></td>
+<td>Confidence interval based on t-distribution. Included for
+flexibility, but less common.</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Compare ellipse types</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">autoplot</span>(ord.rda, <span class="at">group =</span> <span class="st">&quot;Management&quot;</span>, <span class="at">data =</span> dune, <span class="at">kind =</span> <span class="st">&quot;se&quot;</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="fu">autoplot</span>(ord.rda, <span class="at">group =</span> <span class="st">&quot;Management&quot;</span>, <span class="at">data =</span> dune, <span class="at">kind =</span> <span class="st">&quot;sd&quot;</span>)</span></code></pre></div>
+</div>
+<div id="customizing-autoplot" class="section level2">
+<h2>Customizing autoplot()</h2>
+<p>You can customize the graphical output of <code>autoplot()</code> by
+specifying parameters that control ellipse type, confidence level,
+covariance estimation method, and which components to display. The
+following examples show how to use these options to adapt the plots to
+your analysis goals.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">autoplot</span>(ord.ndms, <span class="at">group =</span> <span class="st">&quot;Management&quot;</span>, <span class="at">data =</span> dune,</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>         <span class="at">kind =</span> <span class="st">&quot;se&quot;</span>, <span class="at">method =</span> <span class="st">&quot;classic&quot;</span>, <span class="at">conf =</span> <span class="fl">0.95</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>         <span class="at">geom_type =</span> <span class="st">&quot;path&quot;</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>         <span class="at">show_arrows =</span> <span class="cn">FALSE</span>, <span class="at">show_labels =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>         <span class="at">show_centroids =</span> <span class="cn">TRUE</span>, <span class="at">show_ellipses =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="fu">autoplot</span>(ord.rda, <span class="at">group =</span> <span class="st">&quot;Management&quot;</span>, <span class="at">data =</span> dune,</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>         <span class="at">kind =</span> <span class="st">&quot;se&quot;</span>, <span class="at">method =</span> <span class="st">&quot;classic&quot;</span>, <span class="at">conf =</span> <span class="fl">0.95</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>         <span class="at">geom_type =</span> <span class="st">&quot;polygon&quot;</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>         <span class="at">show_arrows =</span> <span class="cn">FALSE</span>, <span class="at">show_labels =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>         <span class="at">show_centroids =</span> <span class="cn">TRUE</span>, <span class="at">show_ellipses =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>         <span class="at">p_thresh =</span> <span class="fl">0.05</span>,</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>         <span class="at">alpha =</span> <span class="fl">0.5</span>)</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="fu">autoplot</span>(ord.dbrda, <span class="at">group =</span> <span class="st">&quot;Management&quot;</span>, <span class="at">data =</span> dune,</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>         <span class="at">kind =</span> <span class="st">&quot;sd&quot;</span>, <span class="at">method =</span> <span class="st">&quot;classic&quot;</span>, <span class="at">conf =</span> <span class="fl">0.68</span>,</span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>         <span class="at">geom_type =</span> <span class="st">&quot;polygon&quot;</span>,</span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>         <span class="at">show_arrows =</span> <span class="cn">TRUE</span>, <span class="at">show_labels =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>         <span class="at">show_centroids =</span> <span class="cn">FALSE</span>, <span class="at">show_ellipses =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>         <span class="at">alpha =</span> <span class="fl">0.5</span>)</span></code></pre></div>
+</div>
+<div id="example-robust-method-with-outliers" class="section level2">
+<h2>Example: robust method with outliers</h2>
+<p>Robust methods can improve ordination visualizations when your data
+contain outliers or strong deviations from multivariate normality. In
+this example, we simulate two well-separated groups along with an
+extreme outlier to show how the <code>method = &quot;robust&quot;</code> option
+changes ellipse estimation and compare with
+<code>method = &quot;classic&quot;</code>.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Simulated data with outliers and groups</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>sim_data <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, <span class="at">nrow =</span> <span class="dv">15</span>, <span class="at">ncol =</span> <span class="dv">4</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co"># Group A: 4 normal + 1 strong outlier</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>sim_data[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, ] <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">4</span> <span class="sc">*</span> <span class="dv">4</span>, <span class="at">mean =</span> <span class="dv">5</span>), <span class="at">ncol =</span> <span class="dv">4</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>sim_data[<span class="dv">5</span>, ]   <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">30</span>, <span class="dv">4</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co"># Group B: 5 normal</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>sim_data[<span class="dv">6</span><span class="sc">:</span><span class="dv">10</span>, ] <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">5</span> <span class="sc">*</span> <span class="dv">4</span>, <span class="at">mean =</span> <span class="dv">7</span>), <span class="at">ncol =</span> <span class="dv">4</span>)</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co"># Group C: 4 normal + 1 mild outlier</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>sim_data[<span class="dv">11</span><span class="sc">:</span><span class="dv">14</span>, ] <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">4</span> <span class="sc">*</span> <span class="dv">4</span>, <span class="at">mean =</span> <span class="dv">6</span>), <span class="at">ncol =</span> <span class="dv">4</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>sim_data[<span class="dv">15</span>, ]    <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">4</span>, <span class="at">mean =</span> <span class="dv">12</span>)</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co"># Metadata</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>metadata <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Management =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>), <span class="at">each =</span> <span class="dv">5</span>)))</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co"># Labels</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="fu">colnames</span>(sim_data) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;Sp&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)</span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="fu">rownames</span>(sim_data) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;Site&quot;</span>, <span class="fu">seq_len</span>(<span class="fu">nrow</span>(sim_data)))</span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a><span class="co"># Perform PCA</span></span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>ord_sim <span class="ot">&lt;-</span> <span class="fu">rda</span>(sim_data, <span class="at">scale =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a>ord_sim <span class="ot">&lt;-</span> <span class="fu">barrel_prepare</span>(ord_sim, metadata)</span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a></span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a><span class="co"># Plot with method = &quot;robust&quot;</span></span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a><span class="fu">autoplot</span>(ord_sim, <span class="at">group =</span> <span class="st">&quot;Management&quot;</span>,</span>
+<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a>         <span class="at">kind =</span> <span class="st">&quot;se&quot;</span>, <span class="at">method =</span> <span class="st">&quot;robust&quot;</span>, <span class="at">conf =</span> <span class="fl">0.95</span>,</span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a>         <span class="at">geom_type =</span> <span class="st">&quot;polygon&quot;</span>, <span class="at">alpha =</span> <span class="fl">0.3</span>,</span>
+<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a>         <span class="at">show_centroids =</span> F, <span class="at">show_arrows =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a>         </span>
+<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a><span class="fu">autoplot</span>(ord_sim, <span class="at">group =</span> <span class="st">&quot;Management&quot;</span>,</span>
+<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a>         <span class="at">kind =</span> <span class="st">&quot;sd&quot;</span>, <span class="at">method =</span> <span class="st">&quot;robust&quot;</span>, <span class="at">conf =</span> <span class="fl">0.95</span>,</span>
+<span id="cb7-36"><a href="#cb7-36" tabindex="-1"></a>         <span class="at">geom_type =</span> <span class="st">&quot;polygon&quot;</span>, <span class="at">alpha =</span> <span class="fl">0.3</span>,</span>
+<span id="cb7-37"><a href="#cb7-37" tabindex="-1"></a>         <span class="at">show_centroids =</span> F, <span class="at">show_arrows =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-38"><a href="#cb7-38" tabindex="-1"></a></span>
+<span id="cb7-39"><a href="#cb7-39" tabindex="-1"></a><span class="fu">autoplot</span>(ord_sim, <span class="at">group =</span> <span class="st">&quot;Management&quot;</span>,</span>
+<span id="cb7-40"><a href="#cb7-40" tabindex="-1"></a>         <span class="at">kind =</span> <span class="st">&quot;se&quot;</span>, <span class="at">method =</span> <span class="st">&quot;classic&quot;</span>, <span class="at">conf =</span> <span class="fl">0.95</span>,</span>
+<span id="cb7-41"><a href="#cb7-41" tabindex="-1"></a>         <span class="at">geom_type =</span> <span class="st">&quot;polygon&quot;</span>, <span class="at">alpha =</span> <span class="fl">0.3</span>,</span>
+<span id="cb7-42"><a href="#cb7-42" tabindex="-1"></a>         <span class="at">show_centroids =</span> F, <span class="at">show_arrows =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-43"><a href="#cb7-43" tabindex="-1"></a>         </span>
+<span id="cb7-44"><a href="#cb7-44" tabindex="-1"></a><span class="fu">autoplot</span>(ord_sim, <span class="at">group =</span> <span class="st">&quot;Management&quot;</span>,</span>
+<span id="cb7-45"><a href="#cb7-45" tabindex="-1"></a>         <span class="at">kind =</span> <span class="st">&quot;sd&quot;</span>, <span class="at">method =</span> <span class="st">&quot;classic&quot;</span>, <span class="at">conf =</span> <span class="fl">0.95</span>,</span>
+<span id="cb7-46"><a href="#cb7-46" tabindex="-1"></a>         <span class="at">geom_type =</span> <span class="st">&quot;polygon&quot;</span>, <span class="at">alpha =</span> <span class="fl">0.3</span>,</span>
+<span id="cb7-47"><a href="#cb7-47" tabindex="-1"></a>         <span class="at">show_centroids =</span> F, <span class="at">show_arrows =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+</div>
+<div id="full-control-with-ggplot2-and-stat_barrel_" class="section level2">
+<h2>Full control with ggplot2 and stat_barrel_*</h2>
+</div>
+<div id="stat_barrel_-family-arguments" class="section level2">
+<h2>**stat_barrel_*() family arguments**</h2>
+<table>
+<colgroup>
+<col width="14%" />
+<col width="22%" />
+<col width="41%" />
+<col width="21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Key arguments</th>
+<th>Description</th>
+<th>Default value(s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>stat_barrel()</code></td>
+<td><code>kind</code>, <code>conf</code>, <code>method</code>,
+<code>geom_type</code></td>
+<td>Draws ellipses around groups</td>
+<td><code>&quot;se&quot;</code>, <code>0.95</code>, <code>&quot;classic&quot;</code>,
+<code>&quot;polygon&quot;</code></td>
+</tr>
+<tr class="even">
+<td><code>stat_barrel_centroid()</code></td>
+<td><code>method</code>, <code>shape</code></td>
+<td>Computes and draws group centroids</td>
+<td><code>&quot;classic&quot;</code>, <code>shape = 3</code></td>
+</tr>
+<tr class="odd">
+<td><code>stat_barrel_arrows()</code></td>
+<td><code>ord</code>, <code>matrix</code>, <code>labels</code>,
+<code>p_thresh</code></td>
+<td>Draws environmental vectors (via <code>envfit</code>)</td>
+<td><code>labels = TRUE</code>, <code>p_thresh = 0.05</code></td>
+</tr>
+<tr class="even">
+<td><code>stat_barrel_annotate()</code></td>
+<td><code>ord</code>, <code>xpad</code>, <code>ypad</code></td>
+<td>Adds R²/stress annotation in bottom-left corner</td>
+<td><code>xpad = 0.05</code>, <code>ypad = 0.05</code></td>
+</tr>
+</tbody>
+</table>
+<p>If you want full flexibility over plot appearance and layering, you
+can use the individual <code>stat_barrel_*</code> functions directly
+within a <code>ggplot()</code> call. This allows you to customize
+geometry, color, shape, and statistical layers independently while
+leveraging the modular logic of the <code>barrel</code> package.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>scores_df <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">scores</span>(nmds, <span class="at">display =</span> <span class="st">&quot;sites&quot;</span>))</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>scores_df<span class="sc">$</span>Management <span class="ot">&lt;-</span> dune.env<span class="sc">$</span>Management</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="fu">ggplot</span>(scores_df, <span class="fu">aes</span>(<span class="at">x =</span> NMDS1, <span class="at">y =</span> NMDS2, <span class="at">group =</span> Management,</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>                      <span class="at">color =</span> Management, <span class="at">fill =</span> Management,</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>                      <span class="at">linetype =</span> Management)) <span class="sc">+</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">shape =</span> Management), <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>  <span class="fu">stat_barrel</span>(<span class="at">kind =</span> <span class="st">&quot;se&quot;</span>, <span class="at">conf =</span> <span class="fl">0.95</span>, <span class="at">method =</span> <span class="st">&quot;classic&quot;</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>              <span class="at">geom_type =</span> <span class="st">&quot;polygon&quot;</span>, <span class="at">alpha =</span> <span class="fl">0.3</span>, <span class="at">color =</span> <span class="st">&quot;black&quot;</span>) <span class="sc">+</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>  <span class="fu">stat_barrel_centroid</span>(<span class="at">method =</span> <span class="st">&quot;classic&quot;</span>, <span class="at">shape =</span> <span class="dv">4</span>, <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>  <span class="fu">stat_barrel_arrows</span>(<span class="at">ord =</span> nmds, <span class="at">matrix =</span> dune, <span class="at">labels =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>                     <span class="at">arrow.color =</span> <span class="st">&quot;black&quot;</span>,</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>                     <span class="at">labels.color =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">labels.fontface =</span> <span class="st">&quot;bold&quot;</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>                     <span class="at">show.significant =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>  <span class="fu">stat_barrel_annotate</span>(<span class="at">ord =</span> nmds) <span class="sc">+</span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;NMDS ordination with ellipses, centroids, and arrows&quot;</span>) <span class="sc">+</span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;top&quot;</span>)</span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a></span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a>scores_rda <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">scores</span>(rda_res, <span class="at">display =</span> <span class="st">&quot;sites&quot;</span>))</span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a>scores_rda<span class="sc">$</span>Management <span class="ot">&lt;-</span> dune.env<span class="sc">$</span>Management</span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a></span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a><span class="fu">ggplot</span>(scores_rda, <span class="fu">aes</span>(<span class="at">x =</span> RDA1, <span class="at">y =</span> RDA2, <span class="at">group =</span> Management,</span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a>                       <span class="at">color =</span> Management, <span class="at">fill =</span> Management,</span>
+<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a>                       <span class="at">linetype =</span> Management)) <span class="sc">+</span></span>
+<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">shape =</span> Management), <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a>  <span class="fu">stat_barrel</span>(<span class="at">kind =</span> <span class="st">&quot;se&quot;</span>, <span class="at">conf =</span> <span class="fl">0.95</span>, <span class="at">method =</span> <span class="st">&quot;classic&quot;</span>,</span>
+<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a>              <span class="at">geom_type =</span> <span class="st">&quot;polygon&quot;</span>,</span>
+<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a>              <span class="at">alpha =</span> <span class="fl">0.3</span>, <span class="at">color =</span> <span class="st">&quot;black&quot;</span>) <span class="sc">+</span></span>
+<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a>  <span class="fu">stat_barrel_centroid</span>(<span class="at">method =</span> <span class="st">&quot;classic&quot;</span>, <span class="at">shape =</span> <span class="dv">5</span>, <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb8-31"><a href="#cb8-31" tabindex="-1"></a>  <span class="fu">stat_barrel_arrows</span>(<span class="at">ord =</span> rda_res, <span class="at">matrix =</span> dune, <span class="at">labels =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb8-32"><a href="#cb8-32" tabindex="-1"></a>                     <span class="at">arrow.color =</span> <span class="st">&quot;black&quot;</span>,</span>
+<span id="cb8-33"><a href="#cb8-33" tabindex="-1"></a>                     <span class="at">labels.color =</span> <span class="st">&quot;blue&quot;</span>, <span class="at">labels.fontface =</span> <span class="st">&quot;italic&quot;</span>,</span>
+<span id="cb8-34"><a href="#cb8-34" tabindex="-1"></a>                     <span class="at">show.significant =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb8-35"><a href="#cb8-35" tabindex="-1"></a>  <span class="fu">stat_barrel_annotate</span>(<span class="at">ord =</span> rda_res) <span class="sc">+</span></span>
+<span id="cb8-36"><a href="#cb8-36" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;RDA ordination&quot;</span>) <span class="sc">+</span></span>
+<span id="cb8-37"><a href="#cb8-37" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb8-38"><a href="#cb8-38" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;top&quot;</span>)</span></code></pre></div>
+</div>
+<div id="calculating-ellipses-centroids-vectors-manually" class="section level2">
+<h2>Calculating ellipses, centroids, vectors manually</h2>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>ellipses_df <span class="ot">&lt;-</span> <span class="fu">ord_ellipse_groups</span>(scores_df, <span class="at">group_var =</span> <span class="st">&quot;Management&quot;</span>,</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>                                  <span class="at">axis1 =</span> <span class="st">&quot;NMDS1&quot;</span>, <span class="at">axis2 =</span> <span class="st">&quot;NMDS2&quot;</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>                                  <span class="at">kind =</span> <span class="st">&quot;se&quot;</span>, <span class="at">conf =</span> <span class="fl">0.95</span>, <span class="at">method =</span> <span class="st">&quot;classic&quot;</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>centroids_df <span class="ot">&lt;-</span> <span class="fu">ord_extract_centroids</span>(scores_df, <span class="st">&quot;Management&quot;</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="st">&quot;NMDS1&quot;</span>, <span class="st">&quot;NMDS2&quot;</span>, <span class="at">method =</span> <span class="st">&quot;classic&quot;</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>env_vectors <span class="ot">&lt;-</span> <span class="fu">ord_vectors</span>(nmds, dune, <span class="at">p_thresh =</span> <span class="fl">0.05</span>, <span class="at">filter =</span> <span class="st">&quot;significant&quot;</span>)</span></code></pre></div>
+</div>
+<div id="model-summary-with-barrel_ord_summary" class="section level2">
+<h2>Model summary with barrel_ord_summary()</h2>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">barrel_ord_summary</span>(nmds)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">barrel_ord_summary</span>(rda_res)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="fu">barrel_ord_summary</span>(dbrda_res)</span></code></pre></div>
+</div>
+<div id="getting-help-for-individual-functions" class="section level2">
+<h2>Getting help for individual functions</h2>
+<p>Once the package is installed, you can access help files with:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>?ord_vectors</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>?ord_ellipse_groups</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>?barrel_ord_summary</span></code></pre></div>
+</div>
+<div id="citation" class="section level2">
+<h2>Citation</h2>
+<p>To cite <code>barrel</code>, use:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">citation</span>(<span class="st">&quot;barrel&quot;</span>)</span></code></pre></div>
+</div>
+<div id="reproducibility" class="section level2">
+<h2>Reproducibility</h2>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
